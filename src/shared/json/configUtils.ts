@@ -1,0 +1,49 @@
+import { loadJsonFile, loadJsonFileSync } from "./jsonFileBase";
+import { AppConfig } from "../../types/config";
+import { DEFAULT_INPUT_CONFIG } from "../config/defaultConfig";
+
+const DEFAULT_SETTINGS: AppConfig = {
+  input: DEFAULT_INPUT_CONFIG,
+  aspectRatios: [
+    {
+      id: "default",
+      label: "Default",
+      width: "100vw",
+      height: "100vh",
+    },
+    {
+      id: "16-9",
+      label: "16:9 (landscape)",
+      width: "100vw",
+      height: "100vh",
+    },
+    {
+      id: "9-16",
+      label: "9:16 (portrait)",
+      width: "56.25vh",
+      height: "100vh",
+    },
+    {
+      id: "4-5",
+      label: "4:5 (portrait)",
+      width: "80vh",
+      height: "100vh",
+    },
+  ],
+  backgroundColors: [{ id: "grey", label: "Grey", value: "#151715" }],
+  autoRefresh: false,
+};
+
+export const loadSettings = (): Promise<AppConfig> =>
+  loadJsonFile<AppConfig>(
+    "config.json",
+    DEFAULT_SETTINGS,
+    "Could not load config.json, using defaults."
+  );
+
+export const loadSettingsSync = (): AppConfig =>
+  loadJsonFileSync<AppConfig>(
+    "config.json",
+    DEFAULT_SETTINGS,
+    "Error loading config.json:"
+  );

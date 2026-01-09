@@ -5,7 +5,7 @@ import { ModalHeader } from "../components/ModalHeader.js";
 import { Button } from "../components/Button.js";
 import { TextInput } from "../components/FormInputs.js";
 import { userDataAtom } from "../core/state.js";
-import { updateUserData } from "../core/utils.js";
+import { updateUserData } from "../core/utils";
 import { DEFAULT_GLOBAL_MAPPINGS } from "../../shared/config/defaultConfig.js";
 
 export const InputMappingsModal = ({ isOpen, onClose }) => {

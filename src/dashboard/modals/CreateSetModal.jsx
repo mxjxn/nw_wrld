@@ -11,7 +11,7 @@ import {
   activeTrackIdAtom,
   activeSetIdAtom,
 } from "../core/state.js";
-import { updateUserData } from "../core/utils.js";
+import { updateUserData } from "../core/utils";
 
 export const CreateSetModal = ({ isOpen, onClose, onAlert }) => {
   const [userData, setUserData] = useAtom(userDataAtom);

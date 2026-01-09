@@ -25,8 +25,8 @@ import {
   selectedChannelAtom,
   activeSetIdAtom,
 } from "../core/state.js";
-import { updateActiveSet, getMethodsByLayer } from "../core/utils.js";
-import { getActiveSetTracks } from "../../shared/utils/setUtils.js";
+import { updateActiveSet, getMethodsByLayer } from "../core/utils";
+import { getActiveSetTracks } from "../../shared/utils/setUtils";
 import { getBaseMethodNames } from "../utils/moduleUtils.js";
 import { HELP_TEXT } from "../../shared/helpText.js";
 import { MethodCodeModal } from "./MethodCodeModal.jsx";

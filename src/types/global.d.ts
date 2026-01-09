@@ -7,5 +7,8 @@ declare global {
     nwWrldBridge?: NwWrldBridge;
     nwWrldAppBridge?: NwWrldAppBridge;
     nwSandboxIpc?: NwSandboxIpc;
+    nwWrldSdk?: {
+      getWorkspaceDir: () => string | null;
+    };
   }
 }

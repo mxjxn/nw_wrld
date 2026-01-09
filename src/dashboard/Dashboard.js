@@ -29,7 +29,7 @@ import {
 import MidiPlayback from "../shared/midi/midiPlayback.js";
 import SequencerPlayback from "../shared/sequencer/SequencerPlayback.js";
 import SequencerAudio from "../shared/audio/sequencerAudio.js";
-import { getActiveSetTracks } from "../shared/utils/setUtils.js";
+import { getActiveSetTracks } from "../shared/utils/setUtils";
 import { Button } from "./components/Button.js";
 import { ModalHeader } from "./components/ModalHeader.js";
 import { ModalFooter } from "./components/ModalFooter.js";
@@ -41,7 +41,7 @@ import {
   saveUserDataSync,
   updateUserData,
   updateActiveSet,
-} from "./core/utils.js";
+} from "./core/utils";
 import {
   useIPCSend,
   useIPCListener,
@@ -78,7 +78,7 @@ import { DashboardFooter } from "./components/DashboardFooter.jsx";
 import { useWorkspaceModules } from "./core/hooks/useWorkspaceModules.js";
 import { useInputEvents } from "./core/hooks/useInputEvents.js";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
-import { getProjectDir } from "../shared/utils/projectDir.js";
+import { getProjectDir } from "../shared/utils/projectDir";
 
 // =========================
 // Components

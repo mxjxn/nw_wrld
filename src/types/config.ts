@@ -19,4 +19,6 @@ export interface AppConfig {
   aspectRatios: AspectRatioOption[];
   backgroundColors: BackgroundColorOption[];
   autoRefresh: boolean;
+  sequencerMode?: boolean;
+  sequencerBpm?: number;
 }

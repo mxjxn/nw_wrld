@@ -79,8 +79,10 @@ export interface Track {
   id: TrackId;
   name: string;
   trackSlot?: number;
+  trackTrigger?: string; // Legacy/Direct trigger override
+  trackNote?: string; // Legacy
   bpm?: number;
-  channelMappings?: Record<string, number>;
+  channelMappings?: Record<string, number | string>; // Allow string for direct triggers
   modules: ModuleRef[];
   modulesData: Record<InstanceId, ModuleInstanceData>;
 }

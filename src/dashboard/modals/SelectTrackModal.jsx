@@ -7,8 +7,8 @@ import { ModalHeader } from "../components/ModalHeader.js";
 import { ModalFooter } from "../components/ModalFooter.js";
 import { Button } from "../components/Button.js";
 import { RadioButton, Label } from "../components/FormInputs.js";
-import { updateActiveSet } from "../core/utils.js";
-import { getActiveSetTracks, getActiveSet } from "../../shared/utils/setUtils.js";
+import { updateActiveSet } from "../core/utils";
+import { getActiveSetTracks, getActiveSet } from "../../shared/utils/setUtils";
 import { EditTrackModal } from "./EditTrackModal.jsx";
 import { deleteRecordingsForTracks } from "../../shared/json/recordingUtils.js";
 

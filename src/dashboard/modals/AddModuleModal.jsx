@@ -13,8 +13,8 @@ import { ModalHeader } from "../components/ModalHeader.js";
 import { Button } from "../components/Button.js";
 import { HelpIcon } from "../components/HelpIcon.js";
 import { activeSetIdAtom, activeTrackIdAtom } from "../core/state.js";
-import { updateActiveSet } from "../core/utils.js";
-import { getActiveSetTracks } from "../../shared/utils/setUtils.js";
+import { updateActiveSet } from "../core/utils";
+import { getActiveSetTracks } from "../../shared/utils/setUtils";
 import { HELP_TEXT } from "../../shared/helpText.js";
 
 export const AddModuleModal = ({
