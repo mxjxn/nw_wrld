@@ -1,16 +1,16 @@
 import React, { useState } from "react";
 import { FaPlus, FaEdit, FaTrash } from "react-icons/fa";
-import { Modal } from "../shared/Modal.jsx";
-import { SortableWrapper } from "../shared/SortableWrapper.jsx";
-import { SortableList, arrayMove } from "../shared/SortableList.jsx";
-import { ModalHeader } from "../components/ModalHeader.js";
-import { ModalFooter } from "../components/ModalFooter.js";
-import { Button } from "../components/Button.js";
-import { RadioButton, Label } from "../components/FormInputs.js";
+import { Modal } from "../shared/Modal";
+import { SortableWrapper } from "../shared/SortableWrapper";
+import { SortableList, arrayMove } from "../shared/SortableList";
+import { ModalHeader } from "../components/ModalHeader";
+import { ModalFooter } from "../components/ModalFooter";
+import { Button } from "../components/Button";
+import { RadioButton, Label } from "../components/FormInputs";
 import { updateActiveSet } from "../core/utils";
 import { getActiveSetTracks, getActiveSet } from "../../shared/utils/setUtils";
-import { EditTrackModal } from "./EditTrackModal.jsx";
-import { deleteRecordingsForTracks } from "../../shared/json/recordingUtils.js";
+import { EditTrackModal } from "./EditTrackModal";
+import { deleteRecordingsForTracks } from "../../shared/json/recordingUtils";
 
 const SortableTrackItem = ({
   track,

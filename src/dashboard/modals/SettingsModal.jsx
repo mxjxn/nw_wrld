@@ -1,15 +1,15 @@
 import React from "react";
-import { Modal } from "../shared/Modal.jsx";
-import { ModalHeader } from "../components/ModalHeader.js";
-import { Button } from "../components/Button.js";
+import { Modal } from "../shared/Modal";
+import { ModalHeader } from "../components/ModalHeader";
+import { Button } from "../components/Button";
 import {
   Select,
   NumberInput,
   RadioButton,
   ColorInput,
   TextInput,
-} from "../components/FormInputs.js";
-import { HelpIcon } from "../components/HelpIcon.js";
+} from "../components/FormInputs";
+import { HelpIcon } from "../components/HelpIcon";
 import { HELP_TEXT } from "../../shared/helpText.js";
 
 const isValidHexColor = (value) => /^#([0-9A-F]{3}){1,2}$/i.test(value);

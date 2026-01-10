@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { useAtom } from "jotai";
-import { Modal } from "../shared/Modal.jsx";
-import { ModalHeader } from "../components/ModalHeader.js";
-import { ModalFooter } from "../components/ModalFooter.js";
-import { Button } from "../components/Button.js";
-import { TextInput, Select, Label, ValidationError } from "../components/FormInputs.js";
-import { HelpIcon } from "../components/HelpIcon.js";
-import { userDataAtom, activeSetIdAtom } from "../core/state.js";
+import { Modal } from "../shared/Modal";
+import { ModalHeader } from "../components/ModalHeader";
+import { ModalFooter } from "../components/ModalFooter";
+import { Button } from "../components/Button";
+import { TextInput, Select, Label, ValidationError } from "../components/FormInputs";
+import { HelpIcon } from "../components/HelpIcon";
+import { userDataAtom, activeSetIdAtom } from "../core/state";
 import { updateActiveSet } from "../core/utils";
 import { getActiveSetTracks } from "../../shared/utils/setUtils";
 import { HELP_TEXT } from "../../shared/helpText.js";
-import { useNameValidation } from "../core/hooks/useNameValidation.js";
-import { useTrackSlots } from "../core/hooks/useTrackSlots.js";
+import { useNameValidation } from "../core/hooks/useNameValidation";
+import { useTrackSlots } from "../core/hooks/useTrackSlots";
 
 export const EditTrackModal = ({
   isOpen,

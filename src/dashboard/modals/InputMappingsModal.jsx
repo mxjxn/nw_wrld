@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import { useAtom } from "jotai";
-import { Modal } from "../shared/Modal.jsx";
-import { ModalHeader } from "../components/ModalHeader.js";
-import { Button } from "../components/Button.js";
-import { TextInput } from "../components/FormInputs.js";
-import { userDataAtom } from "../core/state.js";
+import { Modal } from "../shared/Modal";
+import { ModalHeader } from "../components/ModalHeader";
+import { Button } from "../components/Button";
+import { TextInput } from "../components/FormInputs";
+import { userDataAtom } from "../core/state";
 import { updateUserData } from "../core/utils";
-import { DEFAULT_GLOBAL_MAPPINGS } from "../../shared/config/defaultConfig.js";
+import { DEFAULT_GLOBAL_MAPPINGS } from "../../shared/config/defaultConfig";
 
 export const InputMappingsModal = ({ isOpen, onClose }) => {
   const [userData, setUserData] = useAtom(userDataAtom);

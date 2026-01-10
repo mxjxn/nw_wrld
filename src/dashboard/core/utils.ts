@@ -2,14 +2,14 @@ import { produce } from "immer";
 // @ts-ignore
 import { migrateToSets, getActiveSet } from "../../shared/utils/setUtils";
 // @ts-ignore
-import { DEFAULT_GLOBAL_MAPPINGS } from "../../shared/config/defaultConfig.js";
+import { DEFAULT_GLOBAL_MAPPINGS } from "../../shared/config/defaultConfig";
 // @ts-ignore
 import {
   getJsonFilePath,
   loadJsonFile,
   saveJsonFile,
   saveJsonFileSync,
-} from "../../shared/json/jsonFileBase.js";
+} from "../../shared/json/jsonFileBase";
 
 import { UserData, NwSet, UserConfig } from "../../types/userData";
 import { ModuleIntrospectOk } from "../../types/moduleMethods";

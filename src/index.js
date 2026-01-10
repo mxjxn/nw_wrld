@@ -1,3 +1,9 @@
+// Register TypeScript loader for .ts files
+const tsxApi = require("tsx/cjs/api");
+if (tsxApi && typeof tsxApi.register === "function") {
+  tsxApi.register();
+}
+
 const {
   app,
   BrowserWindow,
@@ -24,7 +30,7 @@ const {
 const {
   ensureWorkspaceStarterAssets,
 } = require("./main/workspaceStarterAssets");
-const { DEFAULT_USER_DATA } = require("./shared/config/defaultConfig");
+const { DEFAULT_USER_DATA } = require("./shared/config/defaultConfig.ts");
 const { parseNwWrldDocblockMetadata } = require("./shared/nwWrldDocblock");
 
 app.setName("nw_wrld");
@@ -1797,7 +1803,7 @@ function createWindow(projectDir) {
   dashboardWindow.webContents.once("did-finish-load", () => {
     const fullConfig = loadConfig(projectDir);
     inputManager = new InputManager(dashboardWindow, projector1Window);
-    const { DEFAULT_INPUT_CONFIG } = require("./shared/config/defaultConfig");
+    const { DEFAULT_INPUT_CONFIG } = require("./shared/config/defaultConfig.ts");
     const inputConfig = fullConfig.config?.input || DEFAULT_INPUT_CONFIG;
     if (fullConfig.config?.sequencerMode !== true) {
       inputManager.initialize(inputConfig).catch((err) => {

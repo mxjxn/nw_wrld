@@ -7,12 +7,12 @@ import React, {
 } from "react";
 import { useAtom } from "jotai";
 import { FaPlus, FaCode, FaEye, FaSpinner, FaCheck } from "react-icons/fa";
-import { Modal } from "../shared/Modal.jsx";
-import { useIPCListener, useIPCSend } from "../core/hooks/useIPC.js";
-import { ModalHeader } from "../components/ModalHeader.js";
-import { Button } from "../components/Button.js";
-import { HelpIcon } from "../components/HelpIcon.js";
-import { activeSetIdAtom, activeTrackIdAtom } from "../core/state.js";
+import { Modal } from "../shared/Modal";
+import { useIPCListener, useIPCSend } from "../core/hooks/useIPC";
+import { ModalHeader } from "../components/ModalHeader";
+import { Button } from "../components/Button";
+import { HelpIcon } from "../components/HelpIcon";
+import { activeSetIdAtom, activeTrackIdAtom } from "../core/state";
 import { updateActiveSet } from "../core/utils";
 import { getActiveSetTracks } from "../../shared/utils/setUtils";
 import { HELP_TEXT } from "../../shared/helpText.js";

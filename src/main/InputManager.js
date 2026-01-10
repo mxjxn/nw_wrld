@@ -1,6 +1,6 @@
 const { WebMidi } = require("webmidi");
 const osc = require("osc");
-const { DEFAULT_INPUT_CONFIG } = require("../shared/config/defaultConfig");
+const { DEFAULT_INPUT_CONFIG } = require("../shared/config/defaultConfig.ts");
 const INPUT_STATUS = require("../shared/constants/inputStatus");
 const {
   isValidOSCTrackAddress,

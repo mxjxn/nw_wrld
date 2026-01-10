@@ -214,13 +214,13 @@ export const useWorkspaceModules = ({
       if (module && module.hot) {
         try {
           // @ts-ignore
-          module.hot.accept("../../../projector/helpers/moduleBase.js", () => {
+          module.hot.accept("../../../projector/helpers/moduleBase", () => {
             loadModules();
           });
         } catch {}
         try {
           // @ts-ignore
-          module.hot.accept("../../../projector/helpers/threeBase.js", () => {
+          module.hot.accept("../../../projector/helpers/threeBase", () => {
             loadModules();
           });
         } catch {}

@@ -7,7 +7,7 @@ module.exports = (env, argv) => {
   return {
     mode,
     entry: {
-      dashboard: ["./src/rendererPolyfills.js", "./src/dashboard/entry.js"],
+      dashboard: ["./src/rendererPolyfills.js", "./src/dashboard/entry.ts"],
       projector: ["./src/rendererPolyfills.js", "./src/projector/entry.js"],
       moduleSandbox: "./src/projector/moduleSandboxEntry.js",
     },

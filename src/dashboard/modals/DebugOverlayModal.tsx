@@ -1,11 +1,16 @@
 import React, { useRef, useEffect, useMemo } from "react";
-import { Button } from "../components/Button.js";
-import { HelpIcon } from "../components/HelpIcon.js";
+import { Button } from "../components/Button";
+import { HelpIcon } from "../components/HelpIcon";
 import { HELP_TEXT } from "../../shared/helpText.js";
 
-const renderColoredLog = (log) => {
+interface LogItemProps {
+  log: string;
+  index: number;
+}
+
+const renderColoredLog = (log: string): React.ReactNode => {
   const lines = log.split("\n");
-  const parts = [];
+  const parts: React.ReactNode[] = [];
 
   lines.forEach((line, lineIndex) => {
     if (line.trim() === "") {
@@ -58,9 +63,9 @@ const renderColoredLog = (log) => {
             const jsonMatch = value.match(/^(\{[\s\S]*\})$/);
             if (jsonMatch) {
               const jsonStr = jsonMatch[1];
-              const jsonParts = [];
+              const jsonParts: React.ReactNode[] = [];
               let inString = false;
-              let stringChar = null;
+              let stringChar: string | null = null;
               let currentPart = "";
               let keyMode = true;
 
@@ -216,7 +221,7 @@ const renderColoredLog = (log) => {
   return <>{parts}</>;
 };
 
-const LogItem = React.memo(({ log, index }) => {
+const LogItem = React.memo<LogItemProps>(({ log, index }) => {
   return (
     <div className="flex flex-wrap gap-x-2 mb-1">{renderColoredLog(log)}</div>
   );
@@ -224,10 +229,16 @@ const LogItem = React.memo(({ log, index }) => {
 
 LogItem.displayName = "LogItem";
 
-export const DebugOverlayModal = React.memo(
+interface DebugOverlayModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  debugLogs: string[];
+}
+
+export const DebugOverlayModal = React.memo<DebugOverlayModalProps>(
   ({ isOpen, onClose, debugLogs }) => {
-    const logContainerRef = useRef(null);
-    const scrollTimeoutRef = useRef(null);
+    const logContainerRef = useRef<HTMLDivElement | null>(null);
+    const scrollTimeoutRef = useRef<number | null>(null);
 
     const visibleLogs = useMemo(() => {
       return debugLogs.slice(-200);
@@ -291,3 +302,4 @@ export const DebugOverlayModal = React.memo(
 );
 
 DebugOverlayModal.displayName = "DebugOverlayModal";
+

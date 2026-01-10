@@ -1,10 +1,18 @@
 import React from "react";
-import { Modal } from "../shared/Modal.jsx";
-import { ModalHeader } from "../components/ModalHeader.js";
-import { ModalFooter } from "../components/ModalFooter.js";
-import { Button } from "../components/Button.js";
+import { Modal } from "../shared/Modal";
+import { ModalHeader } from "../components/ModalHeader";
+import { ModalFooter } from "../components/ModalFooter";
+import { Button } from "../components/Button";
 
-export const ConfirmationModal = ({
+interface ConfirmationModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  message: string;
+  onConfirm?: () => void;
+  type?: "confirm" | "alert";
+}
+
+export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   isOpen,
   onClose,
   message,
@@ -41,3 +49,4 @@ export const ConfirmationModal = ({
     </Modal>
   );
 };
+

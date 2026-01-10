@@ -1,4 +1,4 @@
-// Dashboard.js
+// Dashboard.tsx
 import React, {
   useState,
   useEffect,
@@ -10,7 +10,7 @@ import { createRoot } from "react-dom/client";
 import { useAtom } from "jotai";
 import { produce } from "immer";
 import * as Tone from "tone";
-import { loadSettings } from "../shared/json/configUtils.js";
+import { loadSettings } from "../shared/json/configUtils";
 import {
   loadRecordingData,
   saveRecordingData,
@@ -19,22 +19,22 @@ import {
   setRecordingForTrack,
   getSequencerForTrack,
   setSequencerForTrack,
-} from "../shared/json/recordingUtils.js";
+} from "../shared/json/recordingUtils";
 import {
   loadAppState,
   loadAppStateSync,
   saveAppState,
   saveAppStateSync,
-} from "../shared/json/appStateUtils.js";
-import MidiPlayback from "../shared/midi/midiPlayback.js";
-import SequencerPlayback from "../shared/sequencer/SequencerPlayback.js";
+} from "../shared/json/appStateUtils";
+import MidiPlayback from "../shared/midi/midiPlayback";
+import SequencerPlayback from "../shared/sequencer/SequencerPlayback";
 import SequencerAudio from "../shared/audio/sequencerAudio.js";
 import { getActiveSetTracks } from "../shared/utils/setUtils";
-import { Button } from "./components/Button.js";
-import { ModalHeader } from "./components/ModalHeader.js";
-import { ModalFooter } from "./components/ModalFooter.js";
-import { ModuleEditorModal } from "./components/ModuleEditorModal.js";
-import { NewModuleDialog } from "./components/NewModuleDialog.js";
+import { Button } from "./components/Button";
+import { ModalHeader } from "./components/ModalHeader";
+import { ModalFooter } from "./components/ModalFooter";
+import { ModuleEditorModal } from "./components/ModuleEditorModal";
+import { NewModuleDialog } from "./components/NewModuleDialog";
 import {
   loadUserData,
   saveUserData,
@@ -46,7 +46,7 @@ import {
   useIPCSend,
   useIPCListener,
   useIPCInvoke,
-} from "./core/hooks/useIPC.js";
+} from "./core/hooks/useIPC";
 import {
   userDataAtom,
   recordingDataAtom,
@@ -57,42 +57,74 @@ import {
   flashingConstructorsAtom,
   recordingStateAtom,
   useFlashingChannels,
-} from "./core/state.js";
-import { Modal } from "./shared/Modal.jsx";
-import { ConfirmationModal } from "./modals/ConfirmationModal.jsx";
-import { DebugOverlayModal } from "./modals/DebugOverlayModal.jsx";
-import { EditSetModal } from "./modals/EditSetModal.jsx";
-import { CreateSetModal } from "./modals/CreateSetModal.jsx";
-import { CreateTrackModal } from "./modals/CreateTrackModal.jsx";
-import { EditTrackModal } from "./modals/EditTrackModal.jsx";
-import { EditChannelModal } from "./modals/EditChannelModal.jsx";
-import { AddModuleModal } from "./modals/AddModuleModal.jsx";
-import { SettingsModal } from "./modals/SettingsModal.jsx";
-import { InputMappingsModal } from "./modals/InputMappingsModal.jsx";
-import { SelectSetModal } from "./modals/SelectSetModal.jsx";
-import { SelectTrackModal } from "./modals/SelectTrackModal.jsx";
-import { MethodConfiguratorModal } from "./modals/MethodConfiguratorModal.jsx";
-import { TrackItem } from "./components/track/TrackItem.jsx";
-import { DashboardHeader } from "./components/DashboardHeader.jsx";
-import { DashboardFooter } from "./components/DashboardFooter.jsx";
-import { useWorkspaceModules } from "./core/hooks/useWorkspaceModules.js";
-import { useInputEvents } from "./core/hooks/useInputEvents.js";
-import ErrorBoundary from "./components/ErrorBoundary.jsx";
+} from "./core/state";
+import { Modal } from "./shared/Modal";
+import { ConfirmationModal } from "./modals/ConfirmationModal";
+import { DebugOverlayModal } from "./modals/DebugOverlayModal";
+import { EditSetModal } from "./modals/EditSetModal";
+import { CreateSetModal } from "./modals/CreateSetModal";
+import { CreateTrackModal } from "./modals/CreateTrackModal";
+import { EditTrackModal } from "./modals/EditTrackModal";
+import { EditChannelModal } from "./modals/EditChannelModal";
+import { AddModuleModal } from "./modals/AddModuleModal";
+import { SettingsModal } from "./modals/SettingsModal";
+import { InputMappingsModal } from "./modals/InputMappingsModal";
+import { SelectSetModal } from "./modals/SelectSetModal";
+import { SelectTrackModal } from "./modals/SelectTrackModal";
+import { MethodConfiguratorModal } from "./modals/MethodConfiguratorModal";
+import { TrackItem } from "./components/track/TrackItem";
+import { DashboardHeader } from "./components/DashboardHeader";
+import { DashboardFooter } from "./components/DashboardFooter";
+import { useWorkspaceModules } from "./core/hooks/useWorkspaceModules";
+import { useInputEvents } from "./core/hooks/useInputEvents";
+import ErrorBoundary from "./components/ErrorBoundary";
 import { getProjectDir } from "../shared/utils/projectDir";
+import type {
+  UserData,
+  InputConfig,
+  TrackId,
+  SetId,
+  Track,
+} from "../types/userData";
+import type { RecordingData } from "../types/recording";
+import type { ModuleIntrospectOk } from "../types/moduleMethods";
+import type { AppConfig } from "../types/config";
 
 // =========================
 // Components
 // =========================
 
-const Dashboard = () => {
+interface ConfirmationModalState {
+  message: string;
+  onConfirm?: () => void;
+  type: "confirm" | "alert";
+}
+
+interface EditChannelModalState {
+  isOpen: boolean;
+  trackIndex: number | null;
+  channelNumber: number | null;
+}
+
+interface SettingsState {
+  aspectRatios: unknown[];
+  backgroundColors: unknown[];
+}
+
+interface InputStatusState {
+  status: "disconnected" | "connecting" | "connected" | "error";
+  message: string;
+}
+
+const Dashboard: React.FC = () => {
   const [userData, setUserData] = useAtom(userDataAtom);
   const [recordingData, setRecordingData] = useAtom(recordingDataAtom);
   const [activeTrackId, setActiveTrackId] = useAtom(activeTrackIdAtom);
   const [activeSetId, setActiveSetId] = useAtom(activeSetIdAtom);
-  const [predefinedModules, setPredefinedModules] = useState([]);
+  const [predefinedModules, setPredefinedModules] = useState<ModuleIntrospectOk[]>([]);
   const [selectedChannel, setSelectedChannel] = useAtom(selectedChannelAtom);
   const [selectedTrackForModuleMenu, setSelectedTrackForModuleMenu] =
-    useState(null);
+    useState<number | null>(null);
   const [flashingChannels, flashChannel] = useFlashingChannels();
   const [flashingConstructors, setFlashingConstructors] = useAtom(
     flashingConstructorsAtom
@@ -103,23 +135,23 @@ const Dashboard = () => {
 
   // Module editor states
   const [isModuleEditorOpen, setIsModuleEditorOpen] = useState(false);
-  const [editingModuleName, setEditingModuleName] = useState(null);
-  const [editingTemplateType, setEditingTemplateType] = useState(null);
+  const [editingModuleName, setEditingModuleName] = useState<string | null>(null);
+  const [editingTemplateType, setEditingTemplateType] = useState<string | null>(null);
   const [isNewModuleDialogOpen, setIsNewModuleDialogOpen] = useState(false);
 
-  const userDataRef = useRef(userData);
+  const userDataRef = useRef<UserData>(userData);
   useEffect(() => {
     userDataRef.current = userData;
   }, [userData]);
 
-  const recordingDataRef = useRef(recordingData);
+  const recordingDataRef = useRef<RecordingData>(recordingData);
   useEffect(() => {
     recordingDataRef.current = recordingData;
   }, [recordingData]);
 
-  const activeTrackIdRef = useRef(activeTrackId);
-  const activeSetIdRef = useRef(activeSetId);
-  const workspacePathRef = useRef(null);
+  const activeTrackIdRef = useRef<TrackId | null>(activeTrackId);
+  const activeSetIdRef = useRef<SetId | null>(activeSetId);
+  const workspacePathRef = useRef<string | null>(null);
   useEffect(() => {
     activeTrackIdRef.current = activeTrackId;
     activeSetIdRef.current = activeSetId;
@@ -132,11 +164,11 @@ const Dashboard = () => {
   useEffect(() => {
     recordingStateRef.current = recordingState;
   }, [recordingState]);
-  const triggerMapsRef = useRef({ trackTriggersMap: {}, channelMappings: {} });
+  const triggerMapsRef = useRef<{ trackTriggersMap: Record<string, unknown>; channelMappings: Record<string, unknown> }>({ trackTriggersMap: {}, channelMappings: {} });
 
   // Track pending save timeouts for cancellation
-  const userDataSaveTimeoutRef = useRef(null);
-  const recordingDataSaveTimeoutRef = useRef(null);
+  const userDataSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const recordingDataSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     if (isInitialMount.current) {
@@ -213,9 +245,9 @@ const Dashboard = () => {
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, []);
 
-  const [aspectRatio, setAspectRatio] = useState("default");
-  const [bgColor, setBgColor] = useState("grey");
-  const [inputConfig, setInputConfig] = useState({
+  const [aspectRatio, setAspectRatio] = useState<string>("default");
+  const [bgColor, setBgColor] = useState<string>("grey");
+  const [inputConfig, setInputConfig] = useState<InputConfig>({
     type: "midi",
     deviceName: "IAC Driver Bus 1",
     trackSelectionChannel: 1,
@@ -223,12 +255,12 @@ const Dashboard = () => {
     velocitySensitive: false,
     port: 8000,
   });
-  const [availableMidiDevices, setAvailableMidiDevices] = useState([]);
-  const [inputStatus, setInputStatus] = useState({
+  const [availableMidiDevices, setAvailableMidiDevices] = useState<unknown[]>([]);
+  const [inputStatus, setInputStatus] = useState<InputStatusState>({
     status: "disconnected",
     message: "",
   });
-  const [settings, setSettings] = useState({
+  const [settings, setSettings] = useState<SettingsState>({
     aspectRatios: [],
     backgroundColors: [],
   });
@@ -243,27 +275,27 @@ const Dashboard = () => {
   const [isDebugOverlayOpen, setIsDebugOverlayOpen] = useState(false);
   const [isInputMappingsModalOpen, setIsInputMappingsModalOpen] =
     useState(false);
-  const [confirmationModal, setConfirmationModal] = useState(null);
-  const [debugLogs, setDebugLogs] = useState([]);
-  const [footerPlaybackState, setFooterPlaybackState] = useState({});
+  const [confirmationModal, setConfirmationModal] = useState<ConfirmationModalState | null>(null);
+  const [debugLogs, setDebugLogs] = useState<unknown[]>([]);
+  const [footerPlaybackState, setFooterPlaybackState] = useState<Record<string, boolean>>({});
   const [isSequencerPlaying, setIsSequencerPlaying] = useState(false);
   const [sequencerCurrentStep, setSequencerCurrentStep] = useState(0);
   const [isSequencerMuted, setIsSequencerMuted] = useState(false);
   const [isProjectorReady, setIsProjectorReady] = useState(false);
-  const [workspacePath, setWorkspacePath] = useState(null);
+  const [workspacePath, setWorkspacePath] = useState<string | null>(null);
   const [isWorkspaceModalOpen, setIsWorkspaceModalOpen] = useState(false);
-  const [workspaceModalMode, setWorkspaceModalMode] = useState("initial");
-  const [workspaceModalPath, setWorkspaceModalPath] = useState(null);
-  const [workspaceModuleFiles, setWorkspaceModuleFiles] = useState([]);
+  const [workspaceModalMode, setWorkspaceModalMode] = useState<"initial" | "lostSync">("initial");
+  const [workspaceModalPath, setWorkspaceModalPath] = useState<string | null>(null);
+  const [workspaceModuleFiles, setWorkspaceModuleFiles] = useState<string[]>([]);
   const [workspaceModuleLoadFailures, setWorkspaceModuleLoadFailures] =
-    useState([]);
+    useState<string[]>([]);
   const didMigrateWorkspaceModuleTypesRef = useRef(false);
   const loadModulesRunIdRef = useRef(0);
-  const sequencerEngineRef = useRef(null);
-  const sequencerAudioRef = useRef(null);
+  const sequencerEngineRef = useRef<SequencerPlayback | null>(null);
+  const sequencerAudioRef = useRef<SequencerAudio | null>(null);
   const sequencerMutedRef = useRef(false);
   const sequencerRunIdRef = useRef(0);
-  const [editChannelModalState, setEditChannelModalState] = useState({
+  const [editChannelModalState, setEditChannelModalState] = useState<EditChannelModalState>({
     isOpen: false,
     trackIndex: null,
     channelNumber: null,
@@ -298,13 +330,13 @@ const Dashboard = () => {
     setIsNewModuleDialogOpen(true);
   };
 
-  const handleCreateModule = (moduleName, templateType) => {
+  const handleCreateModule = (moduleName: string, templateType: string) => {
     setEditingModuleName(moduleName);
     setEditingTemplateType(templateType);
     setIsModuleEditorOpen(true);
   };
 
-  const handleEditModule = (moduleName) => {
+  const handleEditModule = (moduleName: string) => {
     setEditingModuleName(moduleName);
     setEditingTemplateType(null);
     setIsModuleEditorOpen(true);
@@ -315,7 +347,7 @@ const Dashboard = () => {
     setEditingModuleName(null);
     setEditingTemplateType(null);
   };
-  const footerPlaybackEngineRef = useRef({});
+  const footerPlaybackEngineRef = useRef<Record<string, MidiPlayback>>({});
 
   useEffect(() => {
     if (isInitialMount.current) {
@@ -340,7 +372,7 @@ const Dashboard = () => {
     );
     setFooterPlaybackState({});
 
-    const tracks = getActiveSetTracks(userDataRef.current || {}, activeSetId);
+    const tracks = getActiveSetTracks(userDataRef.current || {} as UserData, activeSetId);
     const track = tracks.find((t) => t.id === activeTrackId);
 
     if (track) {
@@ -356,16 +388,16 @@ const Dashboard = () => {
     }
   }, [activeTrackId, activeSetId, sendToProjector]);
 
-  const openConfirmationModal = useCallback((message, onConfirm) => {
+  const openConfirmationModal = useCallback((message: string, onConfirm?: () => void) => {
     setConfirmationModal({ message, onConfirm, type: "confirm" });
   }, []);
 
-  const openAlertModal = useCallback((message) => {
+  const openAlertModal = useCallback((message: string) => {
     setConfirmationModal({ message, type: "alert" });
   }, []);
 
   const handleEditChannel = useCallback(
-    (channelNumber) => {
+    (channelNumber: number) => {
       if (!selectedChannel) return;
       setEditChannelModalState({
         isOpen: true,
@@ -377,7 +409,7 @@ const Dashboard = () => {
   );
 
   const handleDeleteChannel = useCallback(
-    (channelNumber) => {
+    (channelNumber: number) => {
       if (!selectedChannel) return;
       openConfirmationModal(
         `Are you sure you want to delete Channel ${channelNumber}?`,
@@ -397,7 +429,7 @@ const Dashboard = () => {
         }
       );
     },
-    [selectedChannel, setUserData, openConfirmationModal]
+    [selectedChannel, setUserData, openConfirmationModal, activeSetId]
   );
 
   // Load settings on mount
@@ -407,7 +439,7 @@ const Dashboard = () => {
     });
 
     invokeIPC("input:get-midi-devices").then((devices) => {
-      setAvailableMidiDevices(devices);
+      setAvailableMidiDevices(devices as unknown[]);
     });
   }, [invokeIPC]);
 
@@ -426,7 +458,7 @@ const Dashboard = () => {
     updateUserData(setUserData, (draft) => {
       draft.config.aspectRatio = aspectRatio;
     });
-  }, [aspectRatio]);
+  }, [aspectRatio, setUserData]);
 
   useEffect(() => {
     sendToProjector("toggleAspectRatioStyle", { name: aspectRatio });
@@ -448,7 +480,7 @@ const Dashboard = () => {
     updateUserData(setUserData, (draft) => {
       draft.config.bgColor = bgColor;
     });
-  }, [bgColor]);
+  }, [bgColor, setUserData]);
 
   useEffect(() => {
     sendToProjector("setBg", { value: bgColor });
@@ -488,9 +520,9 @@ const Dashboard = () => {
       });
     }
     isInitialMountInput.current = false;
-  }, [inputConfig]);
+  }, [inputConfig, setUserData, invokeIPC]);
 
-  const prevSequencerModeRef = useRef(undefined);
+  const prevSequencerModeRef = useRef<boolean | undefined>(undefined);
   useEffect(() => {
     const next = userData?.config?.sequencerMode;
     const prev = prevSequencerModeRef.current;
@@ -623,6 +655,7 @@ const Dashboard = () => {
     );
     setFooterPlaybackState({});
   }, []);
+
   useWorkspaceModules({
     workspacePath,
     isWorkspaceModalOpen,
@@ -727,7 +760,7 @@ const Dashboard = () => {
     await ipcInvoke("workspace:select");
   }, [ipcInvoke]);
 
-  const openAddModuleModal = useCallback((trackIndex) => {
+  const openAddModuleModal = useCallback((trackIndex: number) => {
     setSelectedTrackForModuleMenu(trackIndex);
     setIsAddModuleModalOpen(true);
   }, []);
@@ -739,10 +772,10 @@ const Dashboard = () => {
     if (!track) return null;
     const trackIndex = tracks.findIndex((t) => t.id === activeTrackId);
     return { track, trackIndex };
-  }, [activeTrackId, userData]);
+  }, [activeTrackId, userData, activeSetId]);
 
   const updateConfig = useCallback(
-    (updates) => {
+    (updates: Partial<AppConfig>) => {
       const wasSequencerMode = userData.config?.sequencerMode;
       const willBeSequencerMode = updates.hasOwnProperty("sequencerMode")
         ? updates.sequencerMode
@@ -759,10 +792,10 @@ const Dashboard = () => {
         }
       }
 
-      const normalizeUserColors = (list) => {
+      const normalizeUserColors = (list: unknown[]): string[] => {
         const raw = Array.isArray(list) ? list : [];
-        const out = [];
-        const seen = new Set();
+        const out: string[] = [];
+        const seen = new Set<string>();
         for (const v of raw) {
           const s = String(v || "").trim();
           if (!s) continue;
@@ -794,28 +827,30 @@ const Dashboard = () => {
           );
 
           if (hasUserColors) {
-            const palette = normalizeUserColors(updates.userColors);
+            const palette = normalizeUserColors((updates as { userColors?: unknown[] }).userColors || []);
             draft.config.userColors = palette;
 
-            const syncOptions = (options) => {
+            const syncOptions = (options: unknown[]) => {
               const list = Array.isArray(options) ? options : [];
               for (const opt of list) {
                 if (!opt || typeof opt !== "object") continue;
-                if (opt.randomizeFromUserColors !== true) continue;
+                const optObj = opt as { randomizeFromUserColors?: boolean; randomValues?: string[] };
+                if (optObj.randomizeFromUserColors !== true) continue;
                 if (palette.length > 0) {
-                  opt.randomValues = [...palette];
+                  optObj.randomValues = [...palette];
                 } else {
-                  delete opt.randomValues;
-                  delete opt.randomizeFromUserColors;
+                  delete optObj.randomValues;
+                  delete optObj.randomizeFromUserColors;
                 }
               }
             };
 
-            const syncMethodList = (methods) => {
+            const syncMethodList = (methods: unknown[]) => {
               const list = Array.isArray(methods) ? methods : [];
               for (const m of list) {
                 if (!m || typeof m !== "object") continue;
-                syncOptions(m.options);
+                const mObj = m as { options?: unknown[] };
+                syncOptions(mObj.options || []);
               }
             };
 
@@ -829,10 +864,10 @@ const Dashboard = () => {
                 for (const instanceId of Object.keys(modulesData)) {
                   const md = modulesData[instanceId];
                   if (!md || typeof md !== "object") continue;
-                  syncMethodList(md.constructor);
+                  syncMethodList((md as { constructor?: unknown[] }).constructor || []);
                   const methodsByChannel =
-                    md.methods && typeof md.methods === "object"
-                      ? md.methods
+                    (md as { methods?: Record<string, unknown[]> }).methods && typeof (md as { methods?: Record<string, unknown[]> }).methods === "object"
+                      ? (md as { methods?: Record<string, unknown[]> }).methods
                       : null;
                   if (!methodsByChannel) continue;
                   for (const channelKey of Object.keys(methodsByChannel)) {
@@ -843,7 +878,7 @@ const Dashboard = () => {
             }
           }
 
-          const { userColors, ...rest } = updates || {};
+          const { userColors, ...rest } = updates as { userColors?: unknown[] } || {};
           Object.assign(draft.config, hasUserColors ? rest : updates);
         })
       );
@@ -852,7 +887,7 @@ const Dashboard = () => {
   );
 
   const handleSequencerToggle = useCallback(
-    (channelName, stepIndex) => {
+    (channelName: string, stepIndex: number) => {
       if (!firstVisibleTrack) return;
       const { track } = firstVisibleTrack;
 
@@ -930,7 +965,7 @@ const Dashboard = () => {
         sequencerEngineRef.current = new SequencerPlayback();
 
         sequencerEngineRef.current.setOnStepCallback(
-          (stepIndex, channels, time, runId) => {
+          (stepIndex: number, channels: string[], time: number | undefined, runId: number) => {
             const hasScheduledTime =
               typeof time === "number" && Number.isFinite(time);
 
@@ -1019,7 +1054,7 @@ const Dashboard = () => {
         footerPlaybackEngineRef.current[trackId] = new MidiPlayback();
 
         footerPlaybackEngineRef.current[trackId].setOnNoteCallback(
-          (channelName, midiNote) => {
+          (channelName: string, midiNote: number) => {
             const channelNumber = channelName.replace(/^ch/, "");
             flashChannel(channelNumber, 100);
 
@@ -1054,7 +1089,7 @@ const Dashboard = () => {
           footerPlaybackEngineRef.current[trackId].load(channels, bpm);
         } catch (error) {
           console.error("Error loading recording for playback:", error);
-          alert(`Failed to load recording for playback: ${error.message}`);
+          alert(`Failed to load recording for playback: ${(error as Error).message}`);
           return;
         }
       }
@@ -1092,6 +1127,7 @@ const Dashboard = () => {
     userData.config,
     isSequencerPlaying,
     recordingData,
+    sendToProjector,
   ]);
 
   const handleFooterStop = useCallback(() => {
@@ -1117,10 +1153,10 @@ const Dashboard = () => {
   }, [firstVisibleTrack, userData.config]);
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code !== "Space") return;
 
-      const target = e.target;
+      const target = e.target as HTMLElement;
       const isTyping =
         target.tagName === "INPUT" ||
         target.tagName === "TEXTAREA" ||
@@ -1448,3 +1484,4 @@ if (rootElement) {
 }
 
 export default Dashboard;
+
